@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 5 English Vocabulary Adventure (Units 1–3)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', 'Noto Sans Ethiopic', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 50%, #fef2f2 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+        .amharic {
+            font-family: 'Noto Sans Ethiopic', 'Fredoka', sans-serif;
+        }
+        /* 3D Flip Card Styling */
+        .perspective {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+        /* Bubble Button Animation */
+        .btn-bubble {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-bubble:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+        /* Animations */
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s ease-out forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+            50% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+        }
+        .pulse-glow {
+            animation: pulseGlow 1.8s infinite;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col">
+
+    <!-- Top Header & Scoreboard -->
+    <header class="bg-white/90 backdrop-blur-md shadow-md sticky top-0 z-30 border-b-4 border-emerald-500">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-500 via-yellow-400 to-rose-500 flex items-center justify-center text-white text-xl shadow-md">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">Grade 5 Word Quest</h1>
+                    <p class="text-xs text-slate-500 font-medium">Pronunciation • Synonyms • አማርኛ</p>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <div class="bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-star text-amber-500 text-base"></i>
+                    <span id="scoreDisplay" class="font-bold text-amber-800 text-sm sm:text-base">0</span>
+                </div>
+                <div class="bg-orange-100 border-2 border-orange-300 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-fire text-orange-500 text-base"></i>
+                    <span id="streakDisplay" class="font-bold text-orange-800 text-sm sm:text-base">0</span>
+                </div>
+                <button onclick="toggleSoundEffects()" id="sfxBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 rounded-xl border border-slate-300 transition" title="Toggle Game Sound Effects">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Unit Filter Pills -->
+        <div class="bg-slate-50 border-t border-slate-200 px-4 py-2">
+            <div class="max-w-5xl mx-auto flex items-center justify-center flex-wrap gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Select Unit:</span>
+                <button onclick="selectUnit('all')" id="unit-all" class="unit-btn px-3 py-1 rounded-full text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow">
+                    All Units (183)
+                </button>
+                <button onclick="selectUnit(1)" id="unit-1" class="unit-btn px-3 py-1 rounded-full text-xs sm:text-sm font-bold transition bg-white text-slate-600 border border-slate-300 hover:bg-emerald-50">
+                    🎉 Unit 1: Holidays
+                </button>
+                <button onclick="selectUnit(2)" id="unit-2" class="unit-btn px-3 py-1 rounded-full text-xs sm:text-sm font-bold transition bg-white text-slate-600 border border-slate-300 hover:bg-amber-50">
+                    ☀️ Unit 2: Dry Season
+                </button>
+                <button onclick="selectUnit(3)" id="unit-3" class="unit-btn px-3 py-1 rounded-full text-xs sm:text-sm font-bold transition bg-white text-slate-600 border border-slate-300 hover:bg-rose-50">
+                    🚑 Unit 3: Accidents
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Game Mode Navigation Tabs -->
+    <nav class="max-w-5xl mx-auto w-full px-4 pt-5 pb-2">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+            <button onclick="switchMode('flashcards')" id="tab-flashcards" class="mode-tab btn-bubble flex flex-col sm:flex-row items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-sm sm:text-base bg-emerald-500 text-white border-2 border-emerald-600">
+                <i class="fa-solid fa-layer-group text-lg"></i>
+                <span>1. Study & Speak</span>
+            </button>
+            <button onclick="switchMode('quiz')" id="tab-quiz" class="mode-tab btn-bubble flex flex-col sm:flex-row items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-sm sm:text-base bg-white text-slate-700 border-2 border-slate-200 hover:bg-sky-50">
+                <i class="fa-solid fa-headphones-simple text-lg text-sky-500"></i>
+                <span>2. Listen & Match</span>
+            </button>
+            <button onclick="switchMode('synonyms')" id="tab-synonyms" class="mode-tab btn-bubble flex flex-col sm:flex-row items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-sm sm:text-base bg-white text-slate-700 border-2 border-slate-200 hover:bg-purple-50">
+                <i class="fa-solid fa-wand-magic-sparkles text-lg text-purple-500"></i>
+                <span>3. Synonym Hero</span>
+            </button>
+            <button onclick="switchMode('memory')" id="tab-memory" class="mode-tab btn-bubble flex flex-col sm:flex-row items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-sm sm:text-base bg-white text-slate-700 border-2 border-slate-200 hover:bg-amber-50">
+                <i class="fa-solid fa-puzzle-piece text-lg text-amber-500"></i>
+                <span>4. Pair Match</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Game Container -->
+    <main class="flex-grow max-w-4xl mx-auto w-full px-4 py-4 flex flex-col items-center justify-center">
+
+        <!-- Toast Feedback Banner -->
+        <div id="feedbackBanner" class="hidden w-full max-w-xl mb-4 px-4 py-3 rounded-2xl font-bold text-center text-white shadow-lg animate-pop"></div>
+
+        <!-- ==================== MODE 1: STUDY & SPEAK (FLASHCARDS) ==================== -->
+        <section id="mode-flashcards" class="w-full flex flex-col items-center">
+            <div class="w-full max-w-lg flex items-center justify-between mb-3 px-2">
+                <span id="fcUnitBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Unit 1: Holidays</span>
+                <span id="fcCounter" class="text-sm font-bold text-slate-500">Card 1 / 66</span>
+            </div>
+
+            <!-- Interactive 3D Flashcard -->
+            <div class="perspective w-full max-w-lg h-80 sm:h-88 cursor-pointer mb-5" onclick="flipCard()">
+                <div id="flashcardInner" class="flip-card-inner shadow-xl rounded-3xl">
+                    <!-- Front -->
+                    <div class="flip-card-front bg-white border-4 border-emerald-400 p-6 flex flex-col items-center justify-between">
+                        <div class="w-full flex justify-between items-center text-slate-400 text-xs font-bold uppercase">
+                            <span>English Word</span>
+                            <span><i class="fa-solid fa-rotate mr-1"></i> Tap card to flip</span>
+                        </div>
+                        
+                        <div class="text-center my-auto">
+                            <h2 id="fcWord" class="text-3xl sm:text-4xl font-bold text-slate-800 mb-1 tracking-wide">holiday</h2>
+                            <p id="fcFrontAmharic" class="amharic text-xl sm:text-2xl font-bold text-emerald-700 mb-4">በዓል / የእረፍት ቀን</p>
+                            <div class="flex items-center justify-center gap-3">
+                                <button onclick="event.stopPropagation(); speakCurrentWord(1.0)" class="btn-bubble bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-2xl font-bold text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-volume-high text-lg"></i> Listen
+                                </button>
+                                <button onclick="event.stopPropagation(); speakCurrentWord(0.6)" class="btn-bubble bg-amber-400 hover:bg-amber-500 text-slate-900 px-4 py-2.5 rounded-2xl font-bold text-sm flex items-center gap-1.5" title="Slow Pronunciation">
+                                    <i class="fa-solid fa-snail"></i> Slow
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="w-full text-center">
+                            <span class="inline-block bg-slate-100 text-slate-500 text-xs font-semibold px-3 py-1 rounded-full">
+                                Say it out loud after listening! 🗣️
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Back -->
+                    <div class="flip-card-back bg-gradient-to-br from-emerald-600 to-teal-700 text-white border-4 border-emerald-300 p-6 flex flex-col items-center justify-between">
+                        <div class="w-full flex justify-between items-center text-emerald-200 text-xs font-bold uppercase">
+                            <span>Meaning & Translation</span>
+                            <span><i class="fa-solid fa-rotate mr-1"></i> Tap to flip back</span>
+                        </div>
+
+                        <div class="w-full space-y-4 my-auto text-center">
+                            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3.5 border border-white/20">
+                                <p class="text-xs uppercase tracking-wider text-emerald-200 font-bold mb-1">Amharic Equivalent (አማርኛ)</p>
+                                <p id="fcAmharic" class="amharic text-2xl sm:text-3xl font-bold text-yellow-300">በዓል / የእረፍት ቀን</p>
+                            </div>
+
+                            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3.5 border border-white/20">
+                                <p class="text-xs uppercase tracking-wider text-emerald-200 font-bold mb-1">English Synonyms</p>
+                                <p id="fcSynonyms" class="text-lg sm:text-xl font-semibold text-white">festival, vacation, celebration</p>
+                            </div>
+                        </div>
+
+                        <button onclick="event.stopPropagation(); speakCurrentWord(1.0)" class="bg-white text-emerald-800 hover:bg-emerald-50 px-4 py-1.5 rounded-full text-xs font-bold shadow">
+                            <i class="fa-solid fa-volume-high mr-1"></i> Hear Word Again
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flashcard Controls -->
+            <div class="flex flex-wrap items-center justify-center gap-3 w-full max-w-lg">
+                <button onclick="prevCard()" class="btn-bubble bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-300 px-5 py-3 rounded-2xl font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Prev
+                </button>
+                <button onclick="shuffleFlashcards()" class="btn-bubble bg-indigo-500 hover:bg-indigo-600 text-white border-2 border-indigo-700 px-5 py-3 rounded-2xl font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-shuffle"></i> Shuffle
+                </button>
+                <button onclick="nextCard()" class="btn-bubble bg-emerald-500 hover:bg-emerald-600 text-white border-2 border-emerald-700 px-6 py-3 rounded-2xl font-bold flex items-center gap-2">
+                    Next <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== MODE 2: LISTEN & MATCH AMHARIC ==================== -->
+        <section id="mode-quiz" class="hidden w-full max-w-xl flex flex-col items-center">
+            <div class="bg-white border-4 border-sky-400 rounded-3xl p-6 w-full shadow-xl text-center">
+                <div class="flex justify-between items-center mb-4">
+                    <span id="qzUnitBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800">Unit 1</span>
+                    <span class="text-xs font-bold text-slate-400 uppercase">Listen & Choose Amharic</span>
+                </div>
+
+                <p class="text-sm text-slate-500 font-medium mb-2">Listen to the pronunciation and match the Amharic meaning:</p>
+                
+                <div class="flex flex-col items-center justify-center my-4">
+                    <button onclick="speakQuizWord()" class="pulse-glow btn-bubble w-20 h-20 rounded-full bg-gradient-to-tr from-sky-500 to-blue-600 text-white text-3xl flex items-center justify-center shadow-lg mb-3">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                    <h3 id="qzWord" class="text-2xl sm:text-3xl font-bold text-slate-800">holiday</h3>
+                    <button onclick="toggleBlindMode()" id="blindModeBtn" class="mt-1 text-xs font-bold text-sky-600 hover:underline">
+                        <i class="fa-solid fa-eye-slash mr-1"></i> Hide English word (Listening Challenge)
+                    </button>
+                </div>
+
+                <!-- 4 Amharic Options -->
+                <div id="qzOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MODE 3: SYNONYM HERO ==================== -->
+        <section id="mode-synonyms" class="hidden w-full max-w-xl flex flex-col items-center">
+            <div class="bg-white border-4 border-purple-400 rounded-3xl p-6 w-full shadow-xl text-center">
+                <div class="flex justify-between items-center mb-3">
+                    <span id="synUnitBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800">Unit 2</span>
+                    <span class="text-xs font-bold text-slate-400 uppercase">Find the Synonym</span>
+                </div>
+
+                <p class="text-sm text-slate-500 font-medium mb-2">Which English words mean the same as:</p>
+
+                <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 my-3">
+                    <div class="flex items-center justify-center gap-3">
+                        <h3 id="synWord" class="text-2xl sm:text-3xl font-bold text-purple-900">arid</h3>
+                        <button onclick="speakSynWord()" class="w-10 h-10 rounded-full bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center shadow">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    <p id="synAmharicHint" class="amharic text-base font-bold text-purple-700 mt-1">Hint: ደረቅ / በረሃማ</p>
+                </div>
+
+                <!-- 4 Synonym Options -->
+                <div id="synOptions" class="grid grid-cols-1 gap-3 mt-4">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MODE 4: TRIPLE PAIR MATCH ==================== -->
+        <section id="mode-memory" class="hidden w-full max-w-2xl flex flex-col items-center">
+            <div class="bg-white border-4 border-amber-400 rounded-3xl p-5 sm:p-6 w-full shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">Match English to Amharic & Synonyms</h3>
+                        <p class="text-xs text-slate-500">Tap an English word (left) to hear it, then tap its match (right)!</p>
+                    </div>
+                    <button onclick="setupMatchRound()" class="btn-bubble bg-amber-400 hover:bg-amber-500 text-slate-900 px-4 py-2 rounded-xl text-xs font-bold">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> New Board
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 sm:gap-5">
+                    <!-- Left Column: English Words -->
+                    <div id="matchLeftCol" class="flex flex-col gap-3"></div>
+                    <!-- Right Column: Amharic + Synonym Clue -->
+                    <div id="matchRightCol" class="flex flex-col gap-3"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-slate-500">
+        Ethiopian Grade 5 English Student Book (Units 1–3) • Interactive Learning Game
+    </footer>
+
+    <script>
+        // ==================== VOCABULARY DATABASE (UNITS 1, 2 & 3) ====================
+        const VOCABULARY = [
+            // UNIT 1: HOLIDAYS
+            { unit: 1, word: "holiday", syn: "festival, vacation, celebration", amh: "በዓል / የእረፍት ቀን" },
+            { unit: 1, word: "celebration", syn: "festivity, commemoration, observance", amh: "አከባበር / በዓል" },
+            { unit: 1, word: "commemorate", syn: "honor, memorialize, remember", amh: "ማሰብ / መዘከር" },
+            { unit: 1, word: "public", syn: "national, civic, communal", amh: "ሕዝባዊ / ብሔራዊ" },
+            { unit: 1, word: "religious", syn: "spiritual, sacred, devotional", amh: "ሃይማኖታዊ" },
+            { unit: 1, word: "invading", syn: "attacking, intruding, occupying", amh: "ወራሪ / መውረር" },
+            { unit: 1, word: "Christmas", syn: "Nativity, Xmas", amh: "ገና (የልደት በዓል)" },
+            { unit: 1, word: "epiphany", syn: "manifestation, revelation (Timket)", amh: "ጥምቀት" },
+            { unit: 1, word: "ritual", syn: "ceremony, rite, custom", amh: "ሥርዓት / ባህላዊ ሥርዓት" },
+            { unit: 1, word: "national", syn: "state, nationwide, public", amh: "ብሔራዊ" },
+            { unit: 1, word: "leap year", syn: "intercalary year, 366-day year", amh: "የዘመን መለወጫ / ጳጉሜ 6 የሚሆንበት ዓመት" },
+            { unit: 1, word: "commonly", syn: "usually, generally, widely", amh: "በተለምዶ / በአብዛኛው" },
+            { unit: 1, word: "symbolism", syn: "meaning, representation, significance", amh: "ምሳሌያዊ ትርጉም" },
+            { unit: 1, word: "jewelleries", syn: "gems, ornaments, treasures", amh: "ጌጣጌጦች / ዕንቁዎች" },
+            { unit: 1, word: "represent", syn: "symbolize, stand for, signify", amh: "መወከል / ማመልከት" },
+            { unit: 1, word: "associated", syn: "connected, linked, related", amh: "የተያያዘ / የተዛመደ" },
+            { unit: 1, word: "myth", syn: "legend, folklore, traditional story", amh: "አፈ ታሪክ" },
+            { unit: 1, word: "plenty", syn: "a lot, abundance, wealth", amh: "ብዙ / የተትረፈረፈ" },
+            { unit: 1, word: "diamond", syn: "gem, precious stone, jewel", amh: "አልማዝ / ዕንቁ" },
+            { unit: 1, word: "deserve", syn: "earn, merit, be worthy of", amh: "መገባት / ማግኘት የሚገባው መሆን" },
+            { unit: 1, word: "bloom", syn: "blossom, flower, open", amh: "ማበብ" },
+            { unit: 1, word: "maintain", syn: "preserve, keep, uphold", amh: "መጠበቅ / ማስቀጠል" },
+            { unit: 1, word: "tradition", syn: "custom, heritage, practice", amh: "ባህል / ወግ" },
+            { unit: 1, word: "colonised", syn: "conquered, occupied, subjugated", amh: "በቅኝ ግዛት የተያዘ" },
+            { unit: 1, word: "popular", syn: "well-known, famous, favored", amh: "ታዋቂ / ተወዳጅ" },
+            { unit: 1, word: "festival", syn: "celebration, feast, carnival", amh: "በዓል / ፌስቲቫል" },
+            { unit: 1, word: "ceremonial", syn: "formal, ritual, traditional", amh: "ሥርዓታዊ / ክብረ በዓላዊ" },
+            { unit: 1, word: "connotation", syn: "meaning, implication, sense", amh: "ትርጉም / አንድምታ" },
+            { unit: 1, word: "nationwide", syn: "across the country, nationally", amh: "በመላው ሀገሪቱ / ሀገር አቀፍ" },
+            { unit: 1, word: "festivities", syn: "celebrations, merrymaking, events", amh: "የበዓል ድምቀቶች / አከባበሮች" },
+            { unit: 1, word: "gathering", syn: "assembly, meeting, reunion", amh: "መሰባሰብ / ስብሰባ" },
+            { unit: 1, word: "traditional", syn: "customary, conventional, cultural", amh: "ባህላዊ" },
+            { unit: 1, word: "preparation", syn: "arrangement, readiness, planning", amh: "ዝግጅት" },
+            { unit: 1, word: "household", syn: "family, home, domestic unit", amh: "ቤተሰብ / አባወራ" },
+            { unit: 1, word: "slaughter", syn: "kill, butcher", amh: "ማረድ" },
+            { unit: 1, word: "renew", syn: "refresh, renovate, restore", amh: "ማደስ" },
+            { unit: 1, word: "furnish", syn: "equip, decorate, outfit", amh: "የቤት ዕቃ ማሟላት / ማስጌጥ" },
+            { unit: 1, word: "ingredients", syn: "components, food items, elements", amh: "ግብዓቶች / የምግብ ማጣፈጫዎች" },
+            { unit: 1, word: "kitchen utensils", syn: "cookware, kitchen tools, implements", amh: "የወጥ ቤት ዕቃዎች" },
+            { unit: 1, word: "typical", syn: "characteristic, classic, standard", amh: "የተለመደ / መደበኛ" },
+            { unit: 1, word: "eve", syn: "night before, evening before", amh: "ዋዜማ" },
+            { unit: 1, word: "torches", syn: "flames, flares, lights (chibo)", amh: "ችቦ" },
+            { unit: 1, word: "symbolise", syn: "represent, signify, stand for", amh: "መመሰል / ማመልከት" },
+            { unit: 1, word: "usher", syn: "lead, guide, bring in", amh: "መምራት / ማስገባት / መቀበል" },
+            { unit: 1, word: "significant", syn: "important, major, notable", amh: "ጉልህ / አስፈላጊ" },
+            { unit: 1, word: "serve", syn: "provide, offer, present", amh: "ማቅረብ / ማስተናገድ" },
+            { unit: 1, word: "bunch", syn: "bouquet, cluster, bundle", amh: "እቅፍ / ጥቅል" },
+            { unit: 1, word: "arrival", syn: "coming, appearance, onset", amh: "መምጣት / መድረስ" },
+            { unit: 1, word: "gradually", syn: "slowly, steadily, bit by bit", amh: "ቀስ በቀስ" },
+            { unit: 1, word: "replaced", syn: "substituted, succeeded, changed", amh: "የተተካ" },
+            { unit: 1, word: "revolve", syn: "center, focus, turn around", amh: "ማተኮር / መሽከርከር" },
+            { unit: 1, word: "element", syn: "feature, component, part", amh: "ክፍል / ባህሪ / መገለጫ" },
+            { unit: 1, word: "upcoming", syn: "approaching, forthcoming, next", amh: "መጪ / የሚመጣ" },
+            { unit: 1, word: "tiresome", syn: "exhausting, tiring, wearying", amh: "አድካሚ" },
+            { unit: 1, word: "routine", syn: "habit, regular practice, schedule", amh: "የዕለት ተዕለት ተግባር" },
+            { unit: 1, word: "campfire", syn: "bonfire, outdoor fire", amh: "ደመራ / የውጭ እሳት" },
+            { unit: 1, word: "wellbeing", syn: "welfare, health, prosperity", amh: "ደህንነት / ጤንነት" },
+            { unit: 1, word: "attendants", syn: "participants, guests, attendees", amh: "ታዳሚዎች / ተሳታፊዎች" },
+            { unit: 1, word: "tolerate", syn: "allow, endure, accept", amh: "መታገስ / መፍቀድ" },
+            { unit: 1, word: "cheating", syn: "dishonesty, fraud, trickery", amh: "ማጭበርበር / መኮረጅ" },
+            { unit: 1, word: "principal", syn: "headmaster, director, school head", amh: "ርዕሰ መምህር" },
+            { unit: 1, word: "siblings", syn: "brothers and sisters", amh: "ወንድሞችና እህቶች" },
+            { unit: 1, word: "eager", syn: "keen, enthusiastic, excited", amh: "ጓጓ / ፈቃደኛ" },
+            { unit: 1, word: "regularly", syn: "frequently, consistently, routinely", amh: "አዘውትሮ / በመደበኛነት" },
+            { unit: 1, word: "uniform", syn: "school outfit, dress, attire", amh: "የደንብ ልብስ" },
+            { unit: 1, word: "sequencing", syn: "ordering, arranging, organizing", amh: "ቅደም ተከተል ማስያዝ" },
+
+            // UNIT 2: DRY SEASON
+            { unit: 2, word: "climate", syn: "weather pattern, atmospheric condition", amh: "የአየር ንብረት" },
+            { unit: 2, word: "temperature", syn: "heat level, warmth, coldness", amh: "የሙቀት መጠን" },
+            { unit: 2, word: "precipitation", syn: "rainfall, rain, snow, moisture", amh: "ዝናብ / የዝናብ መጠን" },
+            { unit: 2, word: "weather", syn: "atmospheric state, climate condition", amh: "የአየር ሁኔታ" },
+            { unit: 2, word: "bushfires", syn: "wildfires, brush fires, forest fires", amh: "የጫካ እሳት / ሰደድ እሳት" },
+            { unit: 2, word: "hemisphere", syn: "half of the globe, half-sphere", amh: "ንፍቀ ክበብ" },
+            { unit: 2, word: "tropics", syn: "equatorial region, hot zone", amh: "ሞቃታማ የምድር ክፍል / ትሮፒክስ" },
+            { unit: 2, word: "tropical rain belt", syn: "monsoon zone, equatorial rain band", amh: "የትሮፒካል ዝናብ ቀጠና" },
+            { unit: 2, word: "humidity", syn: "moisture, dampness, wetness", amh: "እርጥበት / የአየር እርጥበት" },
+            { unit: 2, word: "lowland", syn: "plain, valley, flatland", amh: "ቆላ / ዝቅተኛ ቦታ" },
+            { unit: 2, word: "highland", syn: "plateau, mountainous area, upland", amh: "ደጋ / ከፍተኛ ቦታ" },
+            { unit: 2, word: "irrigation", syn: "watering, artificial watering", amh: "መስኖ" },
+            { unit: 2, word: "utilize", syn: "use, employ, make use of", amh: "መጠቀም" },
+            { unit: 2, word: "reliance", syn: "dependence, trust, support", amh: "ጥገኝነት / መተማመን" },
+            { unit: 2, word: "cultivate", syn: "farm, grow, plant", amh: "ማረስ / ማልማት" },
+            { unit: 2, word: "consume", syn: "eat, use up, ingest", amh: "መመገብ / መጠቀም" },
+            { unit: 2, word: "investment", syn: "funding, capital, expenditure", amh: "መዋዕለ ንዋይ / ኢንቨስትመንት" },
+            { unit: 2, word: "moisture", syn: "dampness, wetness, humidity", amh: "እርጥበት" },
+            { unit: 2, word: "availability", syn: "accessibility, supply, presence", amh: "መገኘት / አቅርቦት" },
+            { unit: 2, word: "dependence", syn: "reliance, need, subordination", amh: "ጥገኝነት" },
+            { unit: 2, word: "imports", syn: "foreign goods, incoming trade", amh: "ከውጭ የሚገቡ ምርቶች" },
+            { unit: 2, word: "food security", syn: "food supply stability, nourishment safety", amh: "የምግብ ዋስትና" },
+            { unit: 2, word: "contribute", syn: "give, add, help toward", amh: "አስተዋጽኦ ማድረግ" },
+            { unit: 2, word: "significantly", syn: "greatly, considerably, notably", amh: "በከፍተኛ ሁኔታ / በጉልህ" },
+            { unit: 2, word: "exporting", syn: "selling abroad, shipping out", amh: "ወደ ውጭ መላክ" },
+            { unit: 2, word: "sufficient", syn: "enough, adequate, ample", amh: "በቂ" },
+            { unit: 2, word: "harshly", syn: "severely, bitterly, roughly", amh: "በኃይል / በጭካኔ" },
+            { unit: 2, word: "snuggled", syn: "cuddled, nestled, curled up", amh: "ተሸፋፍኖ መተኛት / መሽጎጥ" },
+            { unit: 2, word: "quilt", syn: "blanket, comforter, duvet", amh: "ብርድ ልብስ" },
+            { unit: 2, word: "crackle", syn: "sizzle, snap, pop", amh: "የእሳት መንጣጣት ድምፅ" },
+            { unit: 2, word: "clutched", syn: "held tightly, grasped, gripped", amh: "አጥብቆ የያዘ / የጨበጠ" },
+            { unit: 2, word: "hibernate", syn: "sleep through winter, lie dormant", amh: "በክረምት መተኛት / መደበቅ" },
+            { unit: 2, word: "sowing", syn: "planting, seeding, scattering seeds", amh: "ዘር መዝራት" },
+            { unit: 2, word: "weeding", syn: "clearing weeds, hoeing", amh: "አረም ማረም" },
+            { unit: 2, word: "harvesting", syn: "reaping, gathering crops", amh: "መሰብሰብ / አጨዳ" },
+            { unit: 2, word: "arid", syn: "very dry, parched, barren", amh: "ደረቅ / በረሃማ" },
+            { unit: 2, word: "semi-arid", syn: "partly dry, moderately dry", amh: "ከፊል ደረቅ / ቆላማ" },
+            { unit: 2, word: "scorching", syn: "very hot, burning, blistering", amh: "በጣም ሞቃት / የሚያቃጥል" },
+            { unit: 2, word: "parched", syn: "hot and dry, dehydrated, thirsty", amh: "የደረቀ / በሙቀት የተቃጠለ" },
+            { unit: 2, word: "desiccated", syn: "dried out, dehydrated, withered", amh: "እርጥበቱ የደረቀ" },
+            { unit: 2, word: "drought", syn: "continuous dry climate, dry spell", amh: "ድርቅ" },
+            { unit: 2, word: "desert", syn: "wasteland, barren land, arid region", amh: "በረሃ" },
+            { unit: 2, word: "steppes", syn: "grasslands, plains, prairies", amh: "ሰፊ ሜዳማ ቦታዎች" },
+            { unit: 2, word: "evaporation", syn: "vaporization, drying up", amh: "ትነት" },
+            { unit: 2, word: "exceed", syn: "surpass, go beyond, outstrip", amh: "መብለጥ / ማለፍ" },
+            { unit: 2, word: "foggy", syn: "misty, hazy, murky", amh: "ጭጋጋማ" },
+            { unit: 2, word: "humid", syn: "damp, moist, muggy", amh: "እርጥበት አዘል" },
+            { unit: 2, word: "gusty", syn: "windy, blustery, breezy", amh: "ነፋሻማ / ኃይለኛ ነፋስ ያለበት" },
+            { unit: 2, word: "thunder", syn: "roar, boom, rumble", amh: "ነጎድጓድ" },
+            { unit: 2, word: "smoggy", syn: "polluted, smoky, hazy", amh: "ጭስና ጭጋግ የቀላቀለ" },
+            { unit: 2, word: "drizzling", syn: "sprinkling, raining lightly", amh: "ማካፋት / ቀላል ዝናብ" },
+            { unit: 2, word: "miserable", syn: "unpleasant, gloomy, wretched", amh: "አስከፊ / ደስ የማይል" },
+            { unit: 2, word: "pouring", syn: "raining heavily, downpouring", amh: "ዶፍ ዝናብ መዝነብ" },
+            { unit: 2, word: "forecast", syn: "prediction, outlook, projection", amh: "ትንበያ (የአየር ሁኔታ)" },
+            { unit: 2, word: "overcast", syn: "cloudy, gloomy, gray", amh: "ደመናማ" },
+            { unit: 2, word: "lightning", syn: "thunderbolt, flash, electric discharge", amh: "መብረቅ" },
+            { unit: 2, word: "hailstones", syn: "ice pellets, frozen rain", amh: "በረዶ (ከዝናብ ጋር የሚወርድ)" },
+            { unit: 2, word: "misty", syn: "foggy, hazy, dewy", amh: "ጭጋጋማ / ጤዛማ" },
+            { unit: 2, word: "relief", syn: "comfort, ease, alleviation", amh: "እፎይታ" },
+            { unit: 2, word: "relishing", syn: "enjoying, savoring, appreciating", amh: "መደሰት / ማጣጣም" },
+
+            // UNIT 3: ACCIDENTS
+            { unit: 3, word: "accident", syn: "mishap, crash, collision, incident", amh: "አደጋ" },
+            { unit: 3, word: "harmful", syn: "dangerous, damaging, injurious", amh: "ጎጂ / አደገኛ" },
+            { unit: 3, word: "choking", syn: "suffocating, strangling, gagging", amh: "መታነቅ" },
+            { unit: 3, word: "poisoning", syn: "contamination, intoxication, toxicity", amh: "መመረዝ" },
+            { unit: 3, word: "joint dislocation", syn: "displacement, sprain, separation", amh: "የመገጣጠሚያ መውለቅ" },
+            { unit: 3, word: "fractures", syn: "broken bones, cracks, breaks", amh: "የአጥንት ስብራት" },
+            { unit: 3, word: "slips", syn: "slides, trips, stumbles", amh: "መንሸራተት" },
+            { unit: 3, word: "unintentionally", syn: "accidentally, by mistake, inadvertently", amh: "ሳይታሰብ / ባለማወቅ" },
+            { unit: 3, word: "injuries", syn: "wounds, harms, damages", amh: "ጉዳቶች" },
+            { unit: 3, word: "prevention", syn: "avoidance, protection, precaution", amh: "መከላከል" },
+            { unit: 3, word: "loose plugs", syn: "unfastened sockets, faulty outlets", amh: "የላሉ የኤሌክትሪክ መሰኪያዎች" },
+            { unit: 3, word: "sharpened blades", syn: "keen edges, sharp knives", amh: "የተሳሉ ስለቶች" },
+            { unit: 3, word: "drowning", syn: "submerging, sinking, suffocating in water", amh: "በውሃ መስጠም" },
+            { unit: 3, word: "avoid", syn: "prevent, keep away from, evade", amh: "ማስወገድ / መራቅ" },
+            { unit: 3, word: "traffic accident", syn: "road crash, vehicle collision", amh: "የትራፊክ አደጋ" },
+            { unit: 3, word: "pedestrian", syn: "walker, foot traveler", amh: "እግረኛ" },
+            { unit: 3, word: "vehicle", syn: "motor car, transport, automobile", amh: "ተሽከርካሪ" },
+            { unit: 3, word: "congestion", syn: "overcrowding, blockage, gridlock", amh: "መጨናነቅ" },
+            { unit: 3, word: "traffic jam", syn: "gridlock, road congestion, bottleneck", amh: "የትራፊክ መጨናነቅ" },
+            { unit: 3, word: "global", syn: "worldwide, international, universal", amh: "ዓለም አቀፋዊ" },
+            { unit: 3, word: "occur", syn: "happen, take place, arise", amh: "መከሰት / መፈጠር" },
+            { unit: 3, word: "passengers", syn: "travelers, commuters, riders", amh: "ተሳፋሪዎች" },
+            { unit: 3, word: "exposed", syn: "vulnerable, unprotected, open", amh: "ተጋላጭ" },
+            { unit: 3, word: "network", syn: "system, web, grid", amh: "መረብ / ትስስር" },
+            { unit: 3, word: "adequately", syn: "sufficiently, properly, satisfactorily", amh: "በበቂ ሁኔታ" },
+            { unit: 3, word: "interlinked", syn: "connected, joined, linked together", amh: "የተሳሰረ / የተገናኘ" },
+            { unit: 3, word: "zebra crossing", syn: "pedestrian crosswalk", amh: "የእግረኛ ማቋረጫ" },
+            { unit: 3, word: "collision", syn: "crash, impact, smash", amh: "ግጭት" },
+            { unit: 3, word: "hind mirrors", syn: "rearview mirrors, side mirrors", amh: "የኋላ መመልከቻ መስተዋቶች" },
+            { unit: 3, word: "encounter", syn: "face, experience, meet", amh: "መጋፈጥ / ማጋጠም" },
+            { unit: 3, word: "mixed traffic flow", syn: "shared road system", amh: "ድብልቅ የትራፊክ ፍሰት" },
+            { unit: 3, word: "break down", syn: "malfunction, fail, stop working", amh: "መበላሸት / መቆም" },
+            { unit: 3, word: "construct", syn: "build, erect, make", amh: "መገንባት" },
+            { unit: 3, word: "strictly", syn: "rigorously, firmly, sternly", amh: "በጥብቅ" },
+            { unit: 3, word: "enforce", syn: "implement, apply, impose", amh: "ማስፈጸም / ተግባራዊ ማድረግ" },
+            { unit: 3, word: "injured", syn: "wounded, hurt, harmed", amh: "የተጎዳ / የቆሰለ" },
+            { unit: 3, word: "skidded", syn: "slid, slipped, glided", amh: "ተንሸራተተ" },
+            { unit: 3, word: "compound", syn: "yard, courtyard, premises", amh: "ግቢ" },
+            { unit: 3, word: "chores", syn: "housework, tasks, duties", amh: "የቤት ውስጥ ሥራዎች" },
+            { unit: 3, word: "wipers", syn: "cloths, dusters, towels", amh: "መወልወያዎች" },
+            { unit: 3, word: "idle", syn: "inactive, lazy, unoccupied", amh: "ሥራ ፈት / ዝም ብሎ የተቀመጠ" },
+            { unit: 3, word: "first aid", syn: "emergency care, initial treatment", amh: "የመጀመሪያ ደረጃ እርዳታ" },
+            { unit: 3, word: "victim", syn: "casualty, sufferer, injured person", amh: "ተጎጂ" },
+            { unit: 3, word: "fire brigade", syn: "firefighters, fire department", amh: "የእሳት አደጋ መከላከያ ቡድን" },
+            { unit: 3, word: "extinguishing", syn: "putting out, quenching, dousing", amh: "እሳት ማጥፋት" },
+            { unit: 3, word: "socio-economic", syn: "social and financial", amh: "ማህበራዊና ኢኮኖሚያዊ" },
+            { unit: 3, word: "undernourishment", syn: "malnutrition, hunger, starvation", amh: "የተመጣጠነ ምግብ እጥረት" },
+            { unit: 3, word: "deforestation", syn: "clearing forests, tree cutting", amh: "የደን መጨፍጨፍ" },
+            { unit: 3, word: "starvation", syn: "extreme hunger, famine", amh: "ረሃብ" },
+            { unit: 3, word: "property destruction", syn: "damage to belongings, ruin", amh: "የንብረት ውድመት" },
+            { unit: 3, word: "skilled manpower", syn: "trained workforce, qualified workers", amh: "የሰለጠነ የሰው ኃይል" },
+            { unit: 3, word: "productivity", syn: "efficiency, output, yield", amh: "ምርታማነት" },
+            { unit: 3, word: "suffocated", syn: "stifled, breathless, overcrowded", amh: "የታፈነ / አየር ያጠረው" },
+            { unit: 3, word: "wildfire", syn: "bushfire, forest fire, blaze", amh: "ሰደድ እሳት" },
+            { unit: 3, word: "hives", syn: "beehives, bee colonies", amh: "ቀፎዎች" },
+            { unit: 3, word: "alert", syn: "attentive, watchful, vigilant", amh: "ንቁ / ተጠንቃቂ" },
+            { unit: 3, word: "excessive", syn: "extreme, too much, immoderate", amh: "ከመጠን ያለፈ" }
+        ];
+
+        // ==================== STATE MANAGEMENT ====================
+        let currentUnit = 'all';
+        let activeList = [...VOCABULARY];
+        let currentMode = 'flashcards';
+        let fcIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let sfxEnabled = true;
+        let blindMode = false;
+
+        // Quiz & Synonym current items
+        let currentQuizItem = null;
+        let currentSynItem = null;
+
+        // Match game state
+        let selectedLeft = null;
+        let matchedPairs = 0;
+
+        // ==================== AUDIO: BRITISH FEMALE GOLDEN VOICE & SFX ====================
+        let britishFemaleVoice = null;
+        const ttsAudioCache = new Map();
+        let currentAudioEl = null;
+
+        function loadBritishFemaleVoice() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices.length) return;
+
+            // Prioritize natural/neural/golden UK female voices (e.g., Libby, Sonia, Hazel, Kate, Serena, Fiona, Google UK English Female)
+            const preferredNames = [
+                'libby', 'sonia', 'maisie', 'hazel', 'serena', 'kate', 'stephanie',
+                'google uk english female', 'susan', 'fiona', 'amy', 'emma', 'female'
+            ];
+
+            const ukVoices = voices.filter(v =>
+                v.lang && (v.lang.toLowerCase() === 'en-gb' || v.lang.toLowerCase().startsWith('en_gb') || v.name.toLowerCase().includes('uk') || v.name.toLowerCase().includes('british'))
+            );
+
+            for (const pref of preferredNames) {
+                const match = ukVoices.find(v => v.name.toLowerCase().includes(pref));
+                if (match) {
+                    britishFemaleVoice = match;
+                    return;
+                }
+            }
+
+            // Fallback to any en-GB voice if specific female name isn't exposed
+            if (ukVoices.length > 0) {
+                britishFemaleVoice = ukVoices[0];
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            loadBritishFemaleVoice();
+            window.speechSynthesis.onvoiceschanged = loadBritishFemaleVoice;
+        }
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16, sampleRate) {
+            const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+            const view = new DataView(buffer);
+            const writeString = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + pcm16.length * 2, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(36, 'data');
+            view.setUint32(40, pcm16.length * 2, true);
+            let offset = 44;
+            for (let i = 0; i < pcm16.length; i++, offset += 2) {
+                view.setInt16(offset, pcm16[i], true);
+            }
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        function fallbackWebSpeechBritish(text, rate = 1.0) {
+            if (!('speechSynthesis' in window)) {
+                showBanner("Speech pronunciation is not supported in this browser.", "bg-amber-600");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            if (!britishFemaleVoice) loadBritishFemaleVoice();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-GB';
+            if (britishFemaleVoice) {
+                utterance.voice = britishFemaleVoice;
+            }
+            utterance.rate = rate;
+            utterance.pitch = 1.08; // Warm, clear golden female tone
+            window.speechSynthesis.speak(utterance);
+        }
+
+        async function speakText(text, rate = 1.0) {
+            // Stop any currently playing audio
+            if (currentAudioEl) {
+                currentAudioEl.pause();
+                currentAudioEl.currentTime = 0;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            const cacheKey = text.toLowerCase().trim();
+            if (ttsAudioCache.has(cacheKey)) {
+                const audio = new Audio(ttsAudioCache.get(cacheKey));
+                audio.playbackRate = rate;
+                currentAudioEl = audio;
+                audio.play().catch(() => fallbackWebSpeechBritish(text, rate));
+                return;
+            }
+
+            // Attempt Gemini 2.5 Flash TTS with warm British woman ("Sulafat") voice
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{
+                    parts: [{
+                        text: `Say clearly in a warm, friendly, golden British English woman's voice for a primary school student: "${text}"`
+                    }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: "Sulafat" }
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error('TTS request unavailable');
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    const rateMatch = mimeType.match(/rate=(\d+)/);
+                    const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmData);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+
+                    ttsAudioCache.set(cacheKey, audioUrl);
+                    const audio = new Audio(audioUrl);
+                    audio.playbackRate = rate;
+                    currentAudioEl = audio;
+                    await audio.play();
+                    return;
+                }
+                throw new Error('Invalid audio payload');
+            } catch (e) {
+                // Seamless fallback to British Female Web Speech voice
+                fallbackWebSpeechBritish(text, rate);
+            }
+        }
+
+        // Web Audio API Sound Effects (No external URLs needed)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(type) {
+            if (!sfxEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+            if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'flip') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            }
+        }
+
+        function toggleSoundEffects() {
+            sfxEnabled = !sfxEnabled;
+            const btn = document.getElementById('sfxBtn');
+            btn.innerHTML = sfxEnabled ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark text-rose-500"></i>';
+        }
+
+        // ==================== UI HELPERS ====================
+        function updateScore(points) {
+            if (points > 0) {
+                score += points;
+                streak += 1;
+            } else {
+                streak = 0;
+            }
+            document.getElementById('scoreDisplay').textContent = score;
+            document.getElementById('streakDisplay').textContent = streak;
+        }
+
+        let bannerTimeout;
+        function showBanner(msg, colorClass) {
+            const banner = document.getElementById('feedbackBanner');
+            banner.className = `w-full max-w-xl mb-4 px-4 py-3 rounded-2xl font-bold text-center text-white shadow-lg animate-pop ${colorClass}`;
+            banner.textContent = msg;
+            banner.classList.remove('hidden');
+            clearTimeout(bannerTimeout);
+            bannerTimeout = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 2200);
+        }
+
+        function getUnitLabel(u) {
+            if (u === 1) return "🎉 Unit 1: Holidays";
+            if (u === 2) return "☀️ Unit 2: Dry Season";
+            return "🚑 Unit 3: Accidents";
+        }
+
+        // ==================== UNIT & MODE SELECTION ====================
+        function selectUnit(unit) {
+            currentUnit = unit;
+            activeList = unit === 'all' ? [...VOCABULARY] : VOCABULARY.filter(item => item.unit === unit);
+            fcIndex = 0;
+
+            // Update pill buttons
+            document.querySelectorAll('.unit-btn').forEach(btn => {
+                btn.className = "unit-btn px-3 py-1 rounded-full text-xs sm:text-sm font-bold transition bg-white text-slate-600 border border-slate-300 hover:bg-slate-100";
+            });
+            const activeBtn = document.getElementById(`unit-${unit}`);
+            activeBtn.className = "unit-btn px-3 py-1 rounded-full text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow";
+
+            // Refresh active game mode
+            renderFlashcard();
+            if (currentMode === 'quiz') nextQuizQuestion();
+            if (currentMode === 'synonyms') nextSynonymQuestion();
+            if (currentMode === 'memory') setupMatchRound();
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.getElementById('feedbackBanner').classList.add('hidden');
+
+            // Hide all sections
+            ['flashcards', 'quiz', 'synonyms', 'memory'].forEach(m => {
+                document.getElementById(`mode-${m}`).classList.add('hidden');
+            });
+
+            // Reset tab styles
+            const colors = {
+                flashcards: 'bg-emerald-500 border-emerald-600',
+                quiz: 'bg-sky-500 border-sky-600',
+                synonyms: 'bg-purple-500 border-purple-600',
+                memory: 'bg-amber-500 border-amber-600'
+            };
+
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.className = "mode-tab btn-bubble flex flex-col sm:flex-row items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-sm sm:text-base bg-white text-slate-700 border-2 border-slate-200 hover:bg-slate-50";
+            });
+
+            const activeTab = document.getElementById(`tab-${mode}`);
+            activeTab.className = `mode-tab btn-bubble flex flex-col sm:flex-row items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-sm sm:text-base text-white border-2 ${colors[mode]}`;
+
+            // Show target section & initialize
+            document.getElementById(`mode-${mode}`).classList.remove('hidden');
+            if (mode === 'flashcards') renderFlashcard();
+            if (mode === 'quiz') nextQuizQuestion();
+            if (mode === 'synonyms') nextSynonymQuestion();
+            if (mode === 'memory') setupMatchRound();
+        }
+
+        // ==================== MODE 1: FLASHCARDS ====================
+        function renderFlashcard() {
+            const item = activeList[fcIndex];
+            const card = document.querySelector('.flip-card-inner').parentElement;
+            card.classList.remove('flipped');
+
+            document.getElementById('fcUnitBadge').textContent = getUnitLabel(item.unit);
+            document.getElementById('fcCounter').textContent = `Card ${fcIndex + 1} / ${activeList.length}`;
+            document.getElementById('fcWord').textContent = item.word;
+            document.getElementById('fcFrontAmharic').textContent = item.amh;
+            document.getElementById('fcAmharic').textContent = item.amh;
+            document.getElementById('fcSynonyms').textContent = item.syn;
+        }
+
+        function flipCard() {
+            playTone('flip');
+            document.querySelector('.flip-card-inner').parentElement.classList.toggle('flipped');
+        }
+
+        function speakCurrentWord(rate) {
+            speakText(activeList[fcIndex].word, rate);
+        }
+
+        function nextCard() {
+            fcIndex = (fcIndex + 1) % activeList.length;
+            renderFlashcard();
+            speakCurrentWord(1.0);
+        }
+
+        function prevCard() {
+            fcIndex = (fcIndex - 1 + activeList.length) % activeList.length;
+            renderFlashcard();
+            speakCurrentWord(1.0);
+        }
+
+        function shuffleFlashcards() {
+            for (let i = activeList.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [activeList[i], activeList[j]] = [activeList[j], activeList[i]];
+            }
+            fcIndex = 0;
+            renderFlashcard();
+            showBanner("Cards shuffled! 🔀", "bg-indigo-600");
+        }
+
+        // ==================== MODE 2: LISTEN & MATCH AMHARIC ====================
+        function toggleBlindMode() {
+            blindMode = !blindMode;
+            const wordEl = document.getElementById('qzWord');
+            const btn = document.getElementById('blindModeBtn');
+            if (blindMode) {
+                wordEl.textContent = "🔊 ???";
+                btn.innerHTML = '<i class="fa-solid fa-eye mr-1"></i> Show English word';
+            } else {
+                wordEl.textContent = currentQuizItem.word;
+                btn.innerHTML = '<i class="fa-solid fa-eye-slash mr-1"></i> Hide English word (Listening Challenge)';
+            }
+        }
+
+        function speakQuizWord() {
+            if (currentQuizItem) speakText(currentQuizItem.word, 0.95);
+        }
+
+        function nextQuizQuestion() {
+            currentQuizItem = activeList[Math.floor(Math.random() * activeList.length)];
+            document.getElementById('qzUnitBadge').textContent = getUnitLabel(currentQuizItem.unit);
+            document.getElementById('qzWord').textContent = blindMode ? "🔊 ???" : currentQuizItem.word;
+
+            // Pick 3 wrong distractors
+            const distractors = [];
+            while (distractors.length < 3) {
+                const candidate = VOCABULARY[Math.floor(Math.random() * VOCABULARY.length)];
+                if (candidate.word !== currentQuizItem.word && !distractors.some(d => d.amh === candidate.amh)) {
+                    distractors.push(candidate);
+                }
+            }
+
+            const options = [currentQuizItem, ...distractors].sort(() => Math.random() - 0.5);
+            const container = document.getElementById('qzOptions');
+            container.innerHTML = '';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "amharic btn-bubble bg-sky-50 hover:bg-sky-100 border-2 border-sky-300 text-slate-800 font-bold py-4 px-4 rounded-2xl text-base sm:text-lg transition";
+                btn.textContent = opt.amh;
+                btn.onclick = () => checkQuizAnswer(btn, opt.word === currentQuizItem.word);
+                container.appendChild(btn);
+            });
+
+            setTimeout(() => speakQuizWord(), 250);
+        }
+
+        function checkQuizAnswer(btn, isCorrect) {
+            if (isCorrect) {
+                playTone('correct');
+                updateScore(10);
+                btn.className = "amharic bg-emerald-500 border-2 border-emerald-700 text-white font-bold py-4 px-4 rounded-2xl text-base sm:text-lg shadow-md";
+                document.getElementById('qzWord').textContent = currentQuizItem.word;
+                showBanner(`🎉 Awesome! "${currentQuizItem.word}" = ${currentQuizItem.amh}`, "bg-emerald-500");
+                setTimeout(nextQuizQuestion, 1300);
+            } else {
+                playTone('wrong');
+                updateScore(0);
+                btn.className = "amharic animate-shake bg-rose-500 border-2 border-rose-700 text-white font-bold py-4 px-4 rounded-2xl text-base sm:text-lg";
+                showBanner("Oops! Listen again and try another one! 🎧", "bg-rose-500");
+            }
+        }
+
+        // ==================== MODE 3: SYNONYM HERO ====================
+        function speakSynWord() {
+            if (currentSynItem) speakText(currentSynItem.word, 0.95);
+        }
+
+        function nextSynonymQuestion() {
+            currentSynItem = activeList[Math.floor(Math.random() * activeList.length)];
+            document.getElementById('synUnitBadge').textContent = getUnitLabel(currentSynItem.unit);
+            document.getElementById('synWord').textContent = currentSynItem.word;
+            document.getElementById('synAmharicHint').textContent = `Amharic Clue: ${currentSynItem.amh}`;
+
+            const distractors = [];
+            while (distractors.length < 3) {
+                const candidate = VOCABULARY[Math.floor(Math.random() * VOCABULARY.length)];
+                if (candidate.word !== currentSynItem.word && !distractors.some(d => d.syn === candidate.syn)) {
+                    distractors.push(candidate);
+                }
+            }
+
+            const options = [currentSynItem, ...distractors].sort(() => Math.random() - 0.5);
+            const container = document.getElementById('synOptions');
+            container.innerHTML = '';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "btn-bubble bg-purple-50 hover:bg-purple-100 border-2 border-purple-300 text-slate-800 font-semibold py-3.5 px-4 rounded-2xl text-sm sm:text-base transition";
+                btn.textContent = opt.syn;
+                btn.onclick = () => checkSynonymAnswer(btn, opt.word === currentSynItem.word);
+                container.appendChild(btn);
+            });
+
+            setTimeout(() => speakSynWord(), 250);
+        }
+
+        function checkSynonymAnswer(btn, isCorrect) {
+            if (isCorrect) {
+                playTone('correct');
+                updateScore(10);
+                btn.className = "bg-emerald-500 border-2 border-emerald-700 text-white font-bold py-3.5 px-4 rounded-2xl text-sm sm:text-base shadow-md";
+                showBanner(`🌟 Super! "${currentSynItem.word}" means "${currentSynItem.syn}"`, "bg-emerald-500");
+                setTimeout(nextSynonymQuestion, 1400);
+            } else {
+                playTone('wrong');
+                updateScore(0);
+                btn.className = "animate-shake bg-rose-500 border-2 border-rose-700 text-white font-semibold py-3.5 px-4 rounded-2xl text-sm sm:text-base";
+                showBanner("Not quite! Use the Amharic clue to help you! 💡", "bg-rose-500");
+            }
+        }
+
+        // ==================== MODE 4: TRIPLE PAIR MATCH ====================
+        function setupMatchRound() {
+            selectedLeft = null;
+            matchedPairs = 0;
+
+            // Pick 5 unique items from activeList
+            const pool = [...activeList].sort(() => Math.random() - 0.5).slice(0, 5);
+            const leftItems = [...pool].sort(() => Math.random() - 0.5);
+            const rightItems = [...pool].sort(() => Math.random() - 0.5);
+
+            const leftCol = document.getElementById('matchLeftCol');
+            const rightCol = document.getElementById('matchRightCol');
+            leftCol.innerHTML = '';
+            rightCol.innerHTML = '';
+
+            leftItems.forEach(item => {
+                const btn = document.createElement('button');
+                btn.dataset.word = item.word;
+                btn.className = "match-left btn-bubble bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 text-indigo-950 font-bold py-3 px-3 rounded-2xl text-sm sm:text-base flex items-center justify-between gap-2 transition";
+                btn.innerHTML = `<span>${item.word}</span><i class="fa-solid fa-volume-high text-indigo-500 text-xs"></i>`;
+                btn.onclick = () => selectMatchLeft(btn, item);
+                leftCol.appendChild(btn);
+            });
+
+            rightItems.forEach(item => {
+                const btn = document.createElement('button');
+                btn.dataset.word = item.word;
+                btn.className = "match-right btn-bubble bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-slate-800 py-2.5 px-3 rounded-2xl text-left transition flex flex-col justify-center";
+                btn.innerHTML = `
+                    <span class="amharic font-bold text-sm sm:text-base text-amber-900 leading-snug">${item.amh}</span>
+                    <span class="text-xs text-slate-500 truncate w-full">${item.syn}</span>
+                `;
+                btn.onclick = () => selectMatchRight(btn, item);
+                rightCol.appendChild(btn);
+            });
+        }
+
+        function selectMatchLeft(btn, item) {
+            if (btn.disabled) return;
+            speakText(item.word, 1.0);
+            document.querySelectorAll('.match-left').forEach(b => {
+                if (!b.disabled) b.classList.remove('ring-4', 'ring-indigo-500', 'bg-indigo-200');
+            });
+            btn.classList.add('ring-4', 'ring-indigo-500', 'bg-indigo-200');
+            selectedLeft = { btn, item };
+        }
+
+        function selectMatchRight(btn, item) {
+            if (btn.disabled) return;
+            if (!selectedLeft) {
+                showBanner("First tap an English word on the left! 👈", "bg-amber-600");
+                return;
+            }
+
+            if (selectedLeft.item.word === item.word) {
+                playTone('correct');
+                updateScore(10);
+                // Mark both as matched
+                selectedLeft.btn.disabled = true;
+                btn.disabled = true;
+                selectedLeft.btn.className = "match-left bg-emerald-500 border-2 border-emerald-700 text-white font-bold py-3 px-3 rounded-2xl text-sm sm:text-base flex items-center justify-between opacity-85";
+                btn.className = "match-right bg-emerald-500 border-2 border-emerald-700 text-white py-2.5 px-3 rounded-2xl text-left opacity-85 flex flex-col justify-center";
+                btn.querySelector('.amharic').classList.replace('text-amber-900', 'text-white');
+                btn.querySelector('.text-xs').classList.replace('text-slate-500', 'text-emerald-100');
+
+                selectedLeft = null;
+                matchedPairs += 1;
+
+                if (matchedPairs === 5) {
+                    showBanner("🏆 Board Cleared! +25 Bonus Points!", "bg-emerald-600");
+                    updateScore(25);
+                    setTimeout(setupMatchRound, 1500);
+                }
+            } else {
+                playTone('wrong');
+                updateScore(0);
+                btn.classList.add('animate-shake', 'bg-rose-200', 'border-rose-500');
+                setTimeout(() => {
+                    btn.classList.remove('animate-shake', 'bg-rose-200', 'border-rose-500');
+                }, 450);
+            }
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            renderFlashcard();
+        };
+    </script>
+</body>
+</html>
